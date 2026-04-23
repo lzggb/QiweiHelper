@@ -1,0 +1,61 @@
+{
+  "name": "qiwei-sidebar",
+  "version": "5.4.0",
+  "description": "倔强的牛马",
+  "main": "main.js",
+  "author": "lizhigang",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.qiwei.sidebar",
+    "productName": "QiweiHelper",
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "倔强的牛马",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "include": "build/installer.nsh"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "view-preload.js",
+      "index.html",
+      "avatar.png",
+      "!watcher/**"
+    ],
+    "extraResources": [
+      {
+        "from": "watcher/wecom-watcher.exe",
+        "to": "wecom-watcher.exe"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.1.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^26.8.1"
+  }
+}

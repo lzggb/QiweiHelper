@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>倔强的牛马</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      user-select: none;
+    }
+
+    /* === Toggle button === */
+    .toggle-btn {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 200;
+      padding: 4px;
+      -webkit-app-region: no-drag;
+      transition: transform 0.2s ease;
+    }
+    .toggle-btn:hover { transform: scale(1.1); }
+    .toggle-btn:active { transform: scale(0.92); }
+    .toggle-btn.expanded { left: 4px; top: 4px; }
+
+    .close-btn {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e74c3c;
+      color: #fff;
+      font-size: 10px;
+      line-height: 14px;
+      text-align: center;
+      cursor: pointer;
+      display: none;
+      z-index: 210;
+      pointer-events: auto;
+    }
+    .close-btn:hover { background: #c0392b; }
+    .toggle-btn:hover .close-btn { display: block; }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center center;
+      border: 2px solid #4ecb5c;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.3);
+      transition: border-color 0.3s ease;
+      pointer-events: none;
+    }
+    .toggle-btn.expanded .avatar { border-color: #42a5f5; }
+
+    .avatar-ring {
+      position: absolute;
+      top: 1px; left: 1px;
+      width: 42px; height: 42px;
+      pointer-events: none;
+      border-radius: 50%;
+      border: 2px solid rgba(78, 203, 92, 0.6);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .toggle-btn.expanded .avatar-ring { border-color: rgba(66, 165, 245, 0.6); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.12); opacity: 0.4; }
+    }
+
+    /* === Panel === */
+    .panel {
+      position: fixed;
+      left: 0; top: 0; right: 0; bottom: 0;
+      background: #f7f8fa;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #c4c6cc;
+      border-left: 1px solid #b8bac0;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .panel.visible { display: flex; }
+
+    .panel-header {
+      height: 44px;
+      background: #f0f1f3;
+      border-bottom: 1px solid #d9dbe1;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 50px;
+      flex-shrink: 0;
+      cursor: move;
+      border-radius: 4px 4px 0 0;
+    }
+    .panel-header h1 {
+      color: #333;
+      font-size: 14px;
+      font-weight: 500;
+      pointer-events: none;
+      flex: 1;
+    }
+    .id-tags {
+      font-size: 11px;
+      color: #888;
+      font-weight: 400;
+      pointer-events: auto;
+      display: inline;
+    }
+    .id-tag {
+      cursor: pointer;
+      transition: color 0.15s;
+      margin-left: 4px;
+    }
+    .id-tag:hover { color: #4A9EF5; }
+
+    .cred-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      border: 1px solid #c4c6cc;
+      border-radius: 4px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+      font-family: inherit;
+      -webkit-app-region: no-drag;
+      white-space: nowrap;
+    }
+    .cred-btn:hover { background: #f0f5ff; color: #2979d6; border-color: #a0c4f5; }
+    .cred-btn.saved { color: #4ecb5c; border-color: #4ecb5c; }
+    .cred-btn.saved:hover { background: #f0fff0; }
+
+    /* === Tab Bar === */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px 0;
+      background: #f7f8fa;
+      flex-shrink: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-bottom: 1px solid #e4e6eb;
+    }
+    .tab-bar::-webkit-scrollbar { height: 0; }
+
+    .tab-add-btn {
+      width: 24px;
+      height: 24px;
+      border: 1px dashed #c4c6cc;
+      border-radius: 4px;
+      background: transparent;
+      color: #999;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-left: 6px;
+      -webkit-app-region: no-drag;
+      transition: all 0.15s;
+    }
+    .tab-add-btn:hover { border-color: #4A9EF5; color: #4A9EF5; background: rgba(74,158,245,0.06); }
+
+    .tab-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-height: 32px;
+      padding: 2px 0;
+    }
+
+    .tab-separator {
+      width: 1px;
+      height: 18px;
+      background: #d0d2d8;
+      margin: 0 6px;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      position: relative;
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      position: relative;
+      border: none;
+      background: transparent;
+      color: #666;
+      font-family: inherit;
+      -webkit-app-region: no-drag;
+    }
+    .tab:hover { background: rgba(0,0,0,0.04); color: #333; }
+
+    /* Favorite tab */
+    .tab.favorite {
+      color: #2979d6;
+      background: rgba(66, 165, 245, 0.08);
+    }
+    .tab.favorite:hover {
+      background: rgba(66, 165, 245, 0.15);
+    }
+
+    /* Active favorite tab — matches the image style */
+    .tab.favorite.active {
+      background: #4A9EF5;
+      color: #fff;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 -1px 4px rgba(74, 158, 245, 0.2);
+    }
+
+    /* Active normal tab */
+    .tab.active:not(.favorite) {
+      color: #333;
+      font-weight: 500;
+    }
+    .tab.active:not(.favorite)::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: #4A9EF5;
+      border-radius: 1px;
+    }
+
+    /* Active tab top red border */
+    .tab.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e74c3c;
+      border-radius: 8px 8px 0 0;
+    }
+
+    /* Drag feedback */
+    .tab.dragging { opacity: 0.4; }
+    .tab.drag-over-left { box-shadow: -2px 0 0 #4A9EF5; }
+    .tab.drag-over-right { box-shadow: 2px 0 0 #4A9EF5; }
+
+    /* === Tab Content === */
+    .tab-content {
+      flex: 1;
+      background: #fff;
+      overflow: auto;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .tab-pane {
+      display: none;
+      height: 100%;
+      color: #666;
+      font-size: 13px;
+      position: relative;
+    }
+    .tab-pane.active { display: block; }
+
+    .tab-pane-label {
+      display: inline-block;
+      padding: 4px 12px;
+      margin: 16px;
+      background: rgba(74, 158, 245, 0.1);
+      color: #4A9EF5;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* === Context Menu === */
+    .context-menu {
+      position: fixed;
+      background: #fff;
+      border: 1px solid #d9dbe1;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      padding: 4px 0;
+      z-index: 300;
+      display: none;
+      min-width: 120px;
+    }
+    .context-menu.visible { display: block; }
+
+    .context-menu-item {
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .context-menu-item:hover { background: #f0f5ff; color: #2979d6; }
+    .context-menu-item .icon { font-size: 14px; width: 16px; text-align: center; }
+    .context-menu-divider { height: 1px; background: #e8e8e8; margin: 4px 0; }
+
+    /* === Edit dialog === */
+    .dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .dialog-overlay.visible { display: flex; }
+
+    .dialog {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 20px;
+      width: 300px;
+    }
+    .dialog h3 {
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 14px;
+    }
+    .dialog label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .dialog input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d0d2d8;
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    .dialog input:focus { border-color: #4A9EF5; }
+    .dialog .field-row { margin-bottom: 12px; }
+    .dialog .field-row label { margin-bottom: 4px; }
+    .dialog .field-row input { margin-bottom: 0; }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .dialog-btn {
+      padding: 6px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      border: 1px solid #d0d2d8;
+      background: #fff;
+      color: #333;
+      font-family: inherit;
+    }
+    .dialog-btn:hover { background: #f5f5f5; }
+    .dialog-btn.primary {
+      background: #4A9EF5;
+      color: #fff;
+      border-color: #4A9EF5;
+    }
+    .dialog-btn.primary:hover { background: #3a8ee6; }
+
+    /* === Resize edges === */
+    .resize-edge { position: fixed; z-index: 50; display: none; }
+    .resize-edges-active .resize-edge { display: block; }
+    .resize-left   { left: 0; top: 0; width: 6px; height: 100%; cursor: ew-resize; }
+    .resize-right  { right: 0; top: 0; width: 6px; height: 100%; cursor: ew-resize; }
+    .resize-top    { left: 0; top: 0; right: 0; height: 6px; cursor: ns-resize; }
+    .resize-bottom { left: 0; bottom: 0; right: 0; height: 6px; cursor: ns-resize; }
+    .resize-corner-tl { left: 0; top: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+    .resize-corner-tr { right: 0; top: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+    .resize-corner-bl { left: 0; bottom: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+    .resize-corner-br { right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+  </style>
+</head>
+<body>
+  <button class="toggle-btn" id="toggleBtn" title="展开侧边栏">
+    <span class="close-btn" id="closeBtn">&times;</span>
+    <div class="avatar-ring"></div>
+    <img class="avatar" src="avatar.png" alt="助手" draggable="false"/>
+  </button>
+
+  <div class="panel" id="panel">
+    <div class="panel-header" id="dragHandle">
+      <h1>倔强的牛马<span class="id-tags" id="idTags"></span></h1>
+      <button class="cred-btn" id="credBtn" title="保存登录账号密码，自动登录所有页面">🔑 账号管理</button>
+    </div>
+    <div class="tab-bar" id="tabBar"></div>
+    <div class="tab-content" id="tabContent"></div>
+  </div>
+
+  <!-- Context menu -->
+  <div class="context-menu" id="contextMenu">
+    <div class="context-menu-item" id="menuToggleFav">
+      <span class="icon" id="menuIcon"></span>
+      <span id="menuLabel"></span>
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" id="menuRename">
+      <span class="icon">✏</span>
+      <span>重命名</span>
+    </div>
+    <div class="context-menu-item" id="menuSetUrl">
+      <span class="icon">🔗</span>
+      <span>配置链接</span>
+    </div>
+    <div class="context-menu-divider"></div>
+    <div class="context-menu-item" id="menuOpenBrowser">
+      <span class="icon">↗</span>
+      <span>在浏览器中打开</span>
+    </div>
+    <div class="context-menu-item" id="menuDelete" style="color:#e74c3c;">
+      <span class="icon">🗑</span>
+      <span>删除标签</span>
+    </div>
+  </div>
+
+  <!-- Single-field dialog -->
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog">
+      <h3 id="dialogTitle">编辑</h3>
+      <label id="dialogInputLabel">名称</label>
+      <input id="dialogInput" type="text" />
+      <div class="dialog-actions" style="margin-top:12px;">
+        <button class="dialog-btn" id="dialogCancel">取消</button>
+        <button class="dialog-btn primary" id="dialogConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New tab dialog -->
+  <div class="dialog-overlay" id="newTabDialogOverlay">
+    <div class="dialog">
+      <h3>➕ 新建标签</h3>
+      <div class="field-row">
+        <label>标签名称</label>
+        <input id="newTabLabel" type="text" placeholder="例如: 工单系统" />
+      </div>
+      <div class="field-row">
+        <label>页面链接</label>
+        <input id="newTabUrl" type="text" placeholder="https://..." />
+      </div>
+      <div class="dialog-actions">
+        <button class="dialog-btn" id="newTabCancel">取消</button>
+        <button class="dialog-btn primary" id="newTabConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credential dialog -->
+  <div class="dialog-overlay" id="credDialogOverlay">
+    <div class="dialog" style="width: 320px;">
+      <h3>🔑 账号管理</h3>
+      <p style="font-size:12px; color:#888; margin-bottom:14px;">保存后，所有页面出现登录框时将自动填充并登录</p>
+      <div class="field-row">
+        <label>账号 / 手机号</label>
+        <input id="credUsername" type="text" placeholder="请输入登录账号" />
+      </div>
+      <div class="field-row">
+        <label>密码</label>
+        <input id="credPassword" type="password" placeholder="请输入登录密码" />
+      </div>
+      <div style="font-size:11px; color:#999; margin-bottom:14px;">🔒 密码通过系统安全存储加密，安全可靠</div>
+      <div class="dialog-actions">
+        <button class="dialog-btn" id="credCancel">取消</button>
+        <button class="dialog-btn primary" id="credSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resizeEdges">
+    <div class="resize-edge resize-left" data-dir="left"></div>
+    <div class="resize-edge resize-right" data-dir="right"></div>
+    <div class="resize-edge resize-top" data-dir="top"></div>
+    <div class="resize-edge resize-bottom" data-dir="bottom"></div>
+    <div class="resize-edge resize-corner-tl" data-dir="top-left"></div>
+    <div class="resize-edge resize-corner-tr" data-dir="top-right"></div>
+    <div class="resize-edge resize-corner-bl" data-dir="bottom-left"></div>
+    <div class="resize-edge resize-corner-br" data-dir="bottom-right"></div>
+  </div>
+
+  <script>
+    // === Default tabs ===
+    const DEFAULT_TABS = [
+      { id: 'demo', label: 'Demo', url: '' },
+    ];
+
+    // Runtime tab data (merged from defaults + user customizations)
+    let tabs = DEFAULT_TABS.map(t => ({ ...t }));
+
+    // === State ===
+    let expanded = false;
+    let activeTab = 'demo';
+    let favoriteTabs = [];
+    let favoriteOrder = [];
+    let normalOrder = [];
+    let contextTarget = null;
+    let tabCustom = {}; // { tabId: { label, url } } user overrides for default tabs
+    let userTabs = []; // [{ id, label, url }] user-added tabs
+    let deletedDefaults = []; // ids of deleted default tabs
+
+    const toggleBtn = document.getElementById('toggleBtn');
+    const panel = document.getElementById('panel');
+    const resizeEdges = document.getElementById('resizeEdges');
+    const dragHandle = document.getElementById('dragHandle');
+    const tabBar = document.getElementById('tabBar');
+    const tabContent = document.getElementById('tabContent');
+    const contextMenu = document.getElementById('contextMenu');
+    const menuToggleFav = document.getElementById('menuToggleFav');
+    const menuIcon = document.getElementById('menuIcon');
+    const menuLabel = document.getElementById('menuLabel');
+    const credBtn = document.getElementById('credBtn');
+    const credDialogOverlay = document.getElementById('credDialogOverlay');
+    const credUsername = document.getElementById('credUsername');
+    const credPassword = document.getElementById('credPassword');
+    const credCancel = document.getElementById('credCancel');
+    const credSave = document.getElementById('credSave');
+    const menuOpenBrowser = document.getElementById('menuOpenBrowser');
+    const menuDelete = document.getElementById('menuDelete');
+    const menuRename = document.getElementById('menuRename');
+    const newTabDialogOverlay = document.getElementById('newTabDialogOverlay');
+    const newTabLabel = document.getElementById('newTabLabel');
+    const newTabUrl = document.getElementById('newTabUrl');
+    const newTabCancel = document.getElementById('newTabCancel');
+    const newTabConfirm = document.getElementById('newTabConfirm');
+    const menuSetUrl = document.getElementById('menuSetUrl');
+    const dialogOverlay = document.getElementById('dialogOverlay');
+    const dialogTitle = document.getElementById('dialogTitle');
+    const dialogInputLabel = document.getElementById('dialogInputLabel');
+    const dialogInput = document.getElementById('dialogInput');
+    const dialogCancel = document.getElementById('dialogCancel');
+    const dialogConfirm = document.getElementById('dialogConfirm');
+
+    // Merge default + user-added tabs, exclude deleted defaults
+    function rebuildTabs() {
+      const delSet = new Set(deletedDefaults);
+      const defaultMerged = DEFAULT_TABS.filter(t => !delSet.has(t.id)).map(t => {
+        const custom = tabCustom[t.id];
+        return {
+          id: t.id,
+          label: (custom && custom.label) || t.label,
+          url: (custom && custom.url !== undefined) ? custom.url : (t.url || ''),
+          isDefault: true,
+        };
+      });
+      tabs = [...defaultMerged, ...userTabs.map(t => ({ ...t, isDefault: false }))];
+    }
+
+    // === Tab rendering ===
+    function getSortedTabs() {
+      const favSet = new Set(favoriteTabs);
+      const favs = favoriteOrder.filter(id => favSet.has(id));
+      const normalSet = new Set(tabs.filter(t => !favSet.has(t.id)).map(t => t.id));
+      const orderedSet = new Set();
+      const ordered = normalOrder.filter(id => {
+        if (normalSet.has(id)) { orderedSet.add(id); return true; }
+        return false;
+      });
+      const remaining = [...normalSet].filter(id => !orderedSet.has(id));
+      return { favs, normals: ordered.concat(remaining) };
+    }
+
+    function getTab(id) {
+      return tabs.find(t => t.id === id);
+    }
+
+    function getTabLabel(id) {
+      const t = getTab(id);
+      if (!t) return id;
+      return t.label;
+    }
+
+    function setupGroupDrop(groupEl, zone) {
+      groupEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      groupEl.addEventListener('drop', (e) => {
+        e.preventDefault();
+        // Only handle drops on the group container itself (not on tab children, they handle their own)
+        if (e.target !== groupEl) return;
+        const dragId = e.dataTransfer.getData('tab-id');
+        if (!dragId) return;
+        const sourceZone = e.dataTransfer.getData('tab-zone');
+        handleCrossZoneDrop(dragId, sourceZone, zone, null, false);
+      });
+    }
+
+    function insertIntoOrder(order, dragId, targetId, insertBefore) {
+      const filtered = order.filter(i => i !== dragId);
+      if (targetId) {
+        const idx = filtered.indexOf(targetId);
+        filtered.splice(insertBefore ? idx : idx + 1, 0, dragId);
+      } else {
+        filtered.push(dragId);
+      }
+      return filtered;
+    }
+
+    function handleCrossZoneDrop(dragId, sourceZone, targetZone, targetId, insertBefore) {
+      if (sourceZone !== targetZone) {
+        // Cross zone: update favorite membership
+        if (targetZone === 'fav') {
+          normalOrder = normalOrder.filter(i => i !== dragId);
+          if (!favoriteTabs.includes(dragId)) favoriteTabs.push(dragId);
+        } else {
+          favoriteOrder = favoriteOrder.filter(i => i !== dragId);
+          favoriteTabs = favoriteTabs.filter(id => id !== dragId);
+        }
+      }
+      // Reorder in target zone
+      if (targetZone === 'fav') {
+        favoriteOrder = insertIntoOrder(favoriteOrder, dragId, targetId, insertBefore);
+      } else {
+        normalOrder = insertIntoOrder(normalOrder, dragId, targetId, insertBefore);
+      }
+      renderTabs();
+      saveConfig();
+    }
+
+    function renderTabs() {
+      const { favs, normals } = getSortedTabs();
+
+      // Build all tab bar elements in a DocumentFragment to minimize reflows
+      const fragment = document.createDocumentFragment();
+
+      // Favorite group
+      const favGroup = document.createElement('div');
+      favGroup.className = 'tab-group favorites';
+      favs.forEach(id => {
+        favGroup.appendChild(createTabEl(id, true));
+      });
+      setupGroupDrop(favGroup, 'fav');
+      fragment.appendChild(favGroup);
+
+      // Separator
+      if (favs.length > 0 && normals.length > 0) {
+        const sep = document.createElement('div');
+        sep.className = 'tab-separator';
+        fragment.appendChild(sep);
+      }
+
+      // Normal group
+      const normGroup = document.createElement('div');
+      normGroup.className = 'tab-group normals';
+      normals.forEach(id => {
+        normGroup.appendChild(createTabEl(id, false));
+      });
+      setupGroupDrop(normGroup, 'normal');
+      fragment.appendChild(normGroup);
+
+      // "+" button to add new tab
+      const addBtn = document.createElement('button');
+      addBtn.className = 'tab-add-btn';
+      addBtn.textContent = '+';
+      addBtn.title = '新建标签';
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showNewTabDialog();
+      });
+      fragment.appendChild(addBtn);
+
+      // Single DOM operation: clear and append
+      tabBar.innerHTML = '';
+      tabBar.appendChild(fragment);
+
+      // Content panes: URL tabs use BrowserView (managed by main process), others show placeholder
+      const existingPanes = {};
+      tabContent.querySelectorAll('.tab-pane').forEach(p => {
+        existingPanes[p.dataset.tab] = p;
+      });
+
+      tabs.forEach(t => {
+        let pane = existingPanes[t.id];
+        const currentUrl = pane ? (pane.dataset.url || '') : '';
+        const needsRebuild = pane && currentUrl !== (t.url || '');
+
+        if (needsRebuild) {
+          pane.remove();
+          pane = null;
+          window.sidebar.removeTabView(t.id);
+        }
+
+        if (!pane) {
+          pane = document.createElement('div');
+          pane.className = 'tab-pane';
+          pane.dataset.tab = t.id;
+          pane.dataset.url = t.url || '';
+          if (t.url) {
+            // BrowserView handles the content — pane is just a transparent placeholder
+            window.sidebar.createTabView(t.id, t.url);
+          } else {
+            pane.innerHTML = '<span class="tab-pane-label">' + t.label + '</span>';
+          }
+          tabContent.appendChild(pane);
+        }
+        pane.className = 'tab-pane' + (t.id === activeTab ? ' active' : '');
+      });
+
+      // Show/hide BrowserView for active tab
+      const activeT = getTab(activeTab);
+      if (activeT && activeT.url) {
+        window.sidebar.showTabView(activeTab);
+      } else {
+        window.sidebar.hideTabViews();
+      }
+    }
+
+    function createTabEl(id, isFav) {
+      const zone = isFav ? 'fav' : 'normal';
+      const el = document.createElement('button');
+      el.className = 'tab' + (isFav ? ' favorite' : '') + (id === activeTab ? ' active' : '');
+      el.textContent = getTabLabel(id);
+      el.dataset.tabId = id;
+      el.dataset.zone = zone;
+
+      // Click to switch
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activeTab = id;
+        renderTabs();
+        saveConfig();
+      });
+
+      // Double click to auto-fit window to page size
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        window.sidebar.autoFitTab();
+      });
+
+      // Right click
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showContextMenu(e.clientX, e.clientY, id, isFav);
+      });
+
+      // Drag — all tabs
+      el.draggable = true;
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('tab-id', id);
+        e.dataTransfer.setData('tab-zone', zone);
+        el.classList.add('dragging');
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        tabBar.querySelectorAll('.tab').forEach(t => {
+          t.classList.remove('drag-over-left', 'drag-over-right');
+        });
+      });
+      el.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        const rect = el.getBoundingClientRect();
+        const mid = rect.left + rect.width / 2;
+        el.classList.toggle('drag-over-left', e.clientX < mid);
+        el.classList.toggle('drag-over-right', e.clientX >= mid);
+      });
+      el.addEventListener('dragleave', () => {
+        el.classList.remove('drag-over-left', 'drag-over-right');
+      });
+      el.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const dragId = e.dataTransfer.getData('tab-id');
+        if (!dragId || dragId === id) return;
+        const sourceZone = e.dataTransfer.getData('tab-zone');
+        const rect = el.getBoundingClientRect();
+        const mid = rect.left + rect.width / 2;
+        const insertBefore = e.clientX < mid;
+        handleCrossZoneDrop(dragId, sourceZone, zone, id, insertBefore);
+      });
+
+      return el;
+    }
+
+    // === Context menu ===
+    function showContextMenu(x, y, tabId, isFav) {
+      window.sidebar.hideTabViews();
+      contextTarget = { tabId, isFav };
+      menuIcon.textContent = isFav ? '★' : '☆';
+      menuLabel.textContent = isFav ? '取消常用' : '设为常用';
+      // Show delete for all tabs (disabled if it's the last one)
+      menuDelete.style.display = tabs.length > 1 ? 'flex' : 'none';
+      contextMenu.style.left = x + 'px';
+      contextMenu.style.top = y + 'px';
+      contextMenu.classList.add('visible');
+    }
+
+    function hideContextMenu() {
+      if (contextMenu.classList.contains('visible')) {
+        window.sidebar.restoreTabViews();
+      }
+      contextMenu.classList.remove('visible');
+      contextTarget = null;
+    }
+
+    menuToggleFav.addEventListener('click', () => {
+      if (!contextTarget) return;
+      const { tabId, isFav } = contextTarget;
+      if (isFav) {
+        favoriteTabs = favoriteTabs.filter(id => id !== tabId);
+        favoriteOrder = favoriteOrder.filter(id => id !== tabId);
+        // Add to normalOrder
+        if (!normalOrder.includes(tabId)) normalOrder.push(tabId);
+      } else {
+        favoriteTabs.push(tabId);
+        favoriteOrder.push(tabId);
+        // Remove from normalOrder
+        normalOrder = normalOrder.filter(id => id !== tabId);
+      }
+      hideContextMenu();
+      renderTabs();
+      saveConfig();
+    });
+
+    // Rename
+    menuRename.addEventListener('click', () => {
+      if (!contextTarget) return;
+      const { tabId } = contextTarget;
+      hideContextMenu();
+      showDialog('重命名', '标签名称', getTabLabel(tabId), (val) => {
+        if (!val.trim()) return;
+        if (!tabCustom[tabId]) tabCustom[tabId] = {};
+        tabCustom[tabId].label = val.trim();
+        rebuildTabs();
+        renderTabs();
+        saveConfig();
+      });
+    });
+
+    // Open in browser
+    menuOpenBrowser.addEventListener('click', () => {
+      if (!contextTarget) return;
+      const { tabId } = contextTarget;
+      hideContextMenu();
+      const t = getTab(tabId);
+      if (t && t.url) {
+        window.sidebar.openExternal(t.url);
+      }
+    });
+
+    // Set URL
+    menuSetUrl.addEventListener('click', () => {
+      if (!contextTarget) return;
+      const { tabId } = contextTarget;
+      hideContextMenu();
+      const t = getTab(tabId);
+      showDialog('配置链接', '页面 URL', t ? t.url : '', (val) => {
+        if (!tabCustom[tabId]) tabCustom[tabId] = {};
+        tabCustom[tabId].url = val.trim();
+        rebuildTabs();
+        renderTabs();
+        saveConfig();
+      });
+    });
+
+    // Delete tab (any tab)
+    menuDelete.addEventListener('click', () => {
+      if (!contextTarget) return;
+      const { tabId } = contextTarget;
+      hideContextMenu();
+      // Remove from user tabs or mark default as deleted
+      const isUserTab = userTabs.some(t => t.id === tabId);
+      if (isUserTab) {
+        userTabs = userTabs.filter(t => t.id !== tabId);
+      } else {
+        deletedDefaults.push(tabId);
+      }
+      favoriteTabs = favoriteTabs.filter(id => id !== tabId);
+      favoriteOrder = favoriteOrder.filter(id => id !== tabId);
+      normalOrder = normalOrder.filter(id => id !== tabId);
+      window.sidebar.removeTabView(tabId);
+      rebuildTabs();
+      if (activeTab === tabId) activeTab = tabs.length > 0 ? tabs[0].id : '';
+      renderTabs();
+      saveConfig();
+    });
+
+    // === New tab dialog ===
+    function showNewTabDialog() {
+      window.sidebar.hideTabViews();
+      newTabLabel.value = '';
+      newTabUrl.value = '';
+      newTabDialogOverlay.classList.add('visible');
+      setTimeout(() => newTabLabel.focus(), 50);
+    }
+
+    function closeNewTabDialog() {
+      newTabDialogOverlay.classList.remove('visible');
+      window.sidebar.restoreTabViews();
+    }
+
+    newTabCancel.addEventListener('click', closeNewTabDialog);
+    newTabDialogOverlay.addEventListener('click', (e) => {
+      if (e.target === newTabDialogOverlay) closeNewTabDialog();
+    });
+
+    newTabConfirm.addEventListener('click', () => {
+      const label = newTabLabel.value.trim();
+      const url = newTabUrl.value.trim();
+      if (!label) return;
+      const id = 'tab_' + Date.now();
+      userTabs.push({ id, label, url });
+      activeTab = id;
+      closeNewTabDialog();
+      rebuildTabs();
+      renderTabs();
+      saveConfig();
+    });
+
+    newTabLabel.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') newTabUrl.focus();
+    });
+    newTabUrl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') newTabConfirm.click();
+      if (e.key === 'Escape') closeNewTabDialog();
+    });
+
+    // Dialog helpers
+    let dialogCallback = null;
+
+    function showDialog(title, label, value, callback) {
+      window.sidebar.hideTabViews();
+      dialogTitle.textContent = title;
+      dialogInputLabel.textContent = label;
+      dialogInput.value = value || '';
+      dialogCallback = callback;
+      dialogOverlay.classList.add('visible');
+      setTimeout(() => dialogInput.focus(), 50);
+    }
+
+    function closeDialog() {
+      dialogOverlay.classList.remove('visible');
+      dialogCallback = null;
+      window.sidebar.restoreTabViews();
+    }
+
+    dialogCancel.addEventListener('click', closeDialog);
+    dialogOverlay.addEventListener('click', (e) => {
+      if (e.target === dialogOverlay) closeDialog();
+    });
+    dialogConfirm.addEventListener('click', () => {
+      if (dialogCallback) dialogCallback(dialogInput.value);
+      closeDialog();
+    });
+    dialogInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (dialogCallback) dialogCallback(dialogInput.value);
+        closeDialog();
+      }
+      if (e.key === 'Escape') closeDialog();
+    });
+
+    document.addEventListener('click', hideContextMenu);
+    document.addEventListener('contextmenu', (e) => {
+      if (!e.target.closest('.tab')) hideContextMenu();
+    });
+
+    // === Persistence (debounced to avoid rapid disk writes) ===
+    let saveTimer = null;
+    function saveConfig() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        window.sidebar.saveTabConfig({
+          favoriteTabs,
+          favoriteOrder,
+          normalOrder,
+          activeTab,
+          tabCustom,
+          userTabs,
+          deletedDefaults,
+        });
+      }, 200);
+    }
+
+    async function loadConfig() {
+      const config = await window.sidebar.getTabConfig();
+      if (config) {
+        favoriteTabs = config.favoriteTabs || [];
+        favoriteOrder = config.favoriteOrder || [];
+        normalOrder = config.normalOrder || [];
+        activeTab = config.activeTab || 'demo';
+        tabCustom = config.tabCustom || {};
+        userTabs = config.userTabs || [];
+        deletedDefaults = config.deletedDefaults || [];
+      }
+      rebuildTabs();
+      renderTabs();
+    }
+
+    // === Close button (quit app) ===
+    document.getElementById('closeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.sidebar.closeApp();
+    });
+
+    // === Toggle expand/collapse ===
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      toggleBtn.classList.toggle('expanded', expanded);
+      toggleBtn.title = expanded ? '收起侧边栏' : '展开侧边栏';
+      panel.classList.toggle('visible', expanded);
+      resizeEdges.classList.toggle('resize-edges-active', expanded);
+      window.sidebar.toggleExpand(expanded);
+      if (expanded) {
+        renderTabs();
+      } else {
+        window.sidebar.hideTabViews();
+      }
+    });
+
+    // === Window drag ===
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    dragHandle.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      dragStartX = e.screenX;
+      dragStartY = e.screenY;
+      document.body.style.cursor = 'move';
+      e.preventDefault();
+    });
+
+    // === Resize ===
+    let isResizing = false;
+    let resizeDir = '';
+    let resizeStartX = 0;
+    let resizeStartY = 0;
+
+    document.querySelectorAll('.resize-edge').forEach(edge => {
+      edge.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        resizeDir = e.target.dataset.dir;
+        resizeStartX = e.screenX;
+        resizeStartY = e.screenY;
+        e.preventDefault();
+      });
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (isDragging) {
+        const dx = e.screenX - dragStartX;
+        const dy = e.screenY - dragStartY;
+        dragStartX = e.screenX;
+        dragStartY = e.screenY;
+        window.sidebar.move(dx, dy);
+      }
+      if (isResizing) {
+        const dx = e.screenX - resizeStartX;
+        const dy = e.screenY - resizeStartY;
+        resizeStartX = e.screenX;
+        resizeStartY = e.screenY;
+        window.sidebar.resize(resizeDir, dx, dy);
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+      isResizing = false;
+      document.body.style.cursor = '';
+    });
+
+    // === Credential management dialog ===
+    const GLOBAL_CRED_KEY = '__global__';
+
+    function getDomain(url) {
+      try { return new URL(url).hostname; } catch { return ''; }
+    }
+
+    credBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      window.sidebar.hideTabViews();
+      const existing = await window.sidebar.getCredential(GLOBAL_CRED_KEY);
+      credUsername.value = existing ? existing.username : '';
+      credPassword.value = '';
+      credDialogOverlay.classList.add('visible');
+      setTimeout(() => (existing ? credPassword : credUsername).focus(), 50);
+    });
+
+    function closeCredDialog() {
+      credDialogOverlay.classList.remove('visible');
+      window.sidebar.restoreTabViews();
+    }
+
+    credCancel.addEventListener('click', closeCredDialog);
+    credDialogOverlay.addEventListener('click', (e) => {
+      if (e.target === credDialogOverlay) closeCredDialog();
+    });
+
+    credSave.addEventListener('click', async () => {
+      const username = credUsername.value.trim();
+      const password = credPassword.value;
+      if (!username || !password) return;
+
+      // Save as global credential (used for all domains)
+      window.sidebar.saveCredential({ domain: GLOBAL_CRED_KEY, username, password });
+
+      // Also save for all known tab domains
+      for (const t of tabs) {
+        if (t.url) {
+          const domain = getDomain(t.url);
+          if (domain) {
+            window.sidebar.saveCredential({ domain, username, password });
+          }
+        }
+      }
+
+      closeCredDialog();
+      credBtn.classList.add('saved');
+      credBtn.textContent = '🔑 已保存';
+      setTimeout(() => {
+        credBtn.classList.remove('saved');
+        credBtn.textContent = '🔑 账号管理';
+      }, 2000);
+    });
+
+    // === WeChat report display ===
+    const idTags = document.getElementById('idTags');
+
+    function makeIdSpan(label, value) {
+      const span = document.createElement('span');
+      span.className = 'id-tag';
+      const displayText = label + ':' + (value === '0' ? '非个人用户' : value);
+      span.textContent = displayText;
+      span.title = '点击复制 ' + value;
+      span.onclick = (e) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(value);
+        span.textContent = label + ':已复制';
+        setTimeout(() => { span.textContent = displayText; }, 1500);
+      };
+      return span;
+    }
+
+    window.sidebar.onWecomReport((data) => {
+      idTags.innerHTML = '';
+      if (data.userid) idTags.appendChild(makeIdSpan('用户', data.userid));
+      if (data.robotid) idTags.appendChild(makeIdSpan('企微', data.robotid));
+      if (data.reportId) idTags.appendChild(makeIdSpan('进程', data.reportId));
+    });
+
+    // === Mouse click-through for transparent areas (throttled with rAF) ===
+    let _ignoreMousePending = false;
+    let _lastIgnoreState = null;
+    document.addEventListener('mousemove', (e) => {
+      if (isDragging || isResizing) return; // Skip during drag/resize
+      if (_ignoreMousePending) return;
+      _ignoreMousePending = true;
+      const cx = e.clientX, cy = e.clientY;
+      requestAnimationFrame(() => {
+        _ignoreMousePending = false;
+        const el = document.elementFromPoint(cx, cy);
+        const shouldIgnore = !el || el === document.documentElement || el === document.body;
+        // Only send IPC when state actually changes
+        if (shouldIgnore !== _lastIgnoreState) {
+          _lastIgnoreState = shouldIgnore;
+          if (shouldIgnore) {
+            window.sidebar.setIgnoreMouseEvents(true, { forward: true });
+          } else {
+            window.sidebar.setIgnoreMouseEvents(false);
+          }
+        }
+      });
+    });
+
+    // === Init ===
+    loadConfig();
+  </script>
+</body>
+</html>

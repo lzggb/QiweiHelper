@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "tWkuJbeVZFYgkjfj8pMAajBqSnvIYoDe4XT3yY5+1xYK4ef51BoqbW14N/cvab4h3MZhNC/7Gv7r0WDfsv1C7w==",
+  "success": true,
+  "projectFilePath": "/home/lizhigang/qiwei_sidebar/watcher/WeComWatcher.csproj",
+  "expectedPackageFiles": [
+    "/home/lizhigang/.nuget/packages/microsoft.net.illink.tasks/8.0.26/microsoft.net.illink.tasks.8.0.26.nupkg.sha512",
+    "/home/lizhigang/.nuget/packages/microsoft.netcore.app.runtime.win-x64/8.0.26/microsoft.netcore.app.runtime.win-x64.8.0.26.nupkg.sha512",
+    "/home/lizhigang/.nuget/packages/microsoft.aspnetcore.app.runtime.win-x64/8.0.26/microsoft.aspnetcore.app.runtime.win-x64.8.0.26.nupkg.sha512",
+    "/home/lizhigang/.nuget/packages/microsoft.netcore.app.host.win-x64/8.0.26/microsoft.netcore.app.host.win-x64.8.0.26.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+output/
+win-unpacked/
+*.exe
+*.dll
+*.log
+.DS_Store

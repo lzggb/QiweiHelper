@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/lizhigang/qiwei_sidebar/watcher/WeComWatcher.csproj": {}
+  },
+  "projects": {
+    "/home/lizhigang/qiwei_sidebar/watcher/WeComWatcher.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/lizhigang/qiwei_sidebar/watcher/WeComWatcher.csproj",
+        "projectName": "wecom-watcher",
+        "projectPath": "/home/lizhigang/qiwei_sidebar/watcher/WeComWatcher.csproj",
+        "packagesPath": "/home/lizhigang/.nuget/packages/",
+        "outputPath": "/home/lizhigang/qiwei_sidebar/watcher/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/lizhigang/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[8.0.26, )",
+              "autoReferenced": true
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.26, 8.0.26]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Runtime.win-x64",
+              "version": "[8.0.26, 8.0.26]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.126/PortableRuntimeIdentifierGraph.json"
+        }
+      },
+      "runtimes": {
+        "win-x64": {
+          "#import": []
+        }
+      }
+    }
+  }
+}
